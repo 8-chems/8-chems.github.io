@@ -1,39 +1,28 @@
-import React from 'react';
+import React from "react";
+
+const LOGO_BARS = [
+  { char: "8", height: 14, color: "#38bdf8" },
+  { char: "-", height: 8, color: "#60a5fa" },
+  { char: "C", height: 20, color: "#34d399" },
+  { char: "H", height: 16, color: "#2dd4bf" },
+  { char: "E", height: 22, color: "#818cf8" },
+  { char: "M", height: 18, color: "#38bdf8" },
+  { char: "S", height: 12, color: "#22d3ee" },
+];
 
 const Logo = () => {
-  const logoText = "8-CHEMS";
-
-  // Function to generate a random color
-  const getRandomColor = () => {
-    // Generate random values within cold color ranges
-    const red = Math.floor(Math.random() * 128); // Low red values
-    const green = Math.floor(Math.random() * 256); // Full range for green
-    const blue = Math.floor(128 + Math.random() * 128); // High blue values
-
-    // Convert to hexadecimal format
-    const toHex = (value) => value.toString(16).padStart(2, '0');
-
-    return `#${toHex(red)}${toHex(green)}${toHex(blue)}`;
-  };
-
-
-  // Function to generate random height between 30px and 150px
-  const getRandomHeight = () => {
-    return Math.floor(Math.random() * (30 - 6 + 1)) + 6; // Random height between 30px and 150px
-  };
-
   return (
-    <div className="logo-container">
-      {logoText.split("").map((char, index) => (
-        <div key={index} className="bar-container">
+    <div className="brand-logo" aria-label="8-CHEMS">
+      {LOGO_BARS.map(({ char, height, color }, index) => (
+        <div key={index} className="brand-bar-container">
           <div
-            className="bar"
+            className="brand-bar"
             style={{
-              height: `${getRandomHeight()}px`,
-              backgroundColor: getRandomColor(),
+              height: `${height}px`,
+              backgroundColor: color,
             }}
           />
-          <span className="logo-letter">{char}</span>
+          <span className="brand-logo-letter">{char}</span>
         </div>
       ))}
     </div>

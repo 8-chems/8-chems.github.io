@@ -4,7 +4,7 @@ import { GlobalWorkerOptions } from 'pdfjs-dist';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 // Set the worker path
-GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
+GlobalWorkerOptions.workerSrc = `${process.env.PUBLIC_URL}/pdf.worker.min.mjs`;
 
 const PDFContent = ({ activeContent }) => {
   const [pageNum, setPageNum] = useState(1);

@@ -1,71 +1,66 @@
 import React, { useState } from "react";
 import LOGO from "./sections/logo";
 
-function NavBar({ onNavClick }) {
-  const [activePage, setActivePage] = useState(1);
+export const MENU_ITEMS = [
+  { id: "biography", label: "Biography" },
+  { id: "education", label: "Education" },
+  { id: "research-interest", label: "Research Interest" },
+  { id: "experiences", label: "Experiences" },
+  { id: "research-work", label: "Research Work" },
+  { id: "skills", label: "Skills" },
+  { id: "projects", label: "Projects" },
+  { id: "news", label: "News" },
+  { id: "tools", label: "Tools", disabled: true },
+  { id: "lectures", label: "Lectures", link: "https://8-chems.github.io/lectures/" },
+  { id: "cv", label: "CV" },
+  { id: "contact", label: "Contact" },
+];
+
+function NavBar({ activeSection, onNavClick }) {
   const [isCollapsed, setIsCollapsed] = useState(false);
 
-  const menuItems = [
-    { page: 1, label: "Biography" },
-    { page: 2, label: "Education" },
-    { page: 3, label: "Research Interest" },
-    { page: 4, label: "Experiences" },
-    { page: 5, label: "Research Work" },
-    { page: 6, label: "Skills" },
-    { page: 7, label: "Projects" },
-    { page: 8, label: "News" },
-    { page: 9, label: "Tools", disabled: true },
-    { page: 10, label: "Lectures", link: "https://8-chems.github.io/lectures/" },
-    { page: 11, label: "CV" },
-    { page: 12, label: "Contact" },
-  ];
-
   const handleClick = (item) => {
-    setActivePage(item.page);
     setIsCollapsed(false);
-
     if (item.link) {
-      // Redirect to external Quarto page
-      window.location.href = item.link;
+      window.open(item.link, "_blank", "noopener,noreferrer");
     } else {
-      // Notify parent for normal internal navigation
       onNavClick(item.label);
     }
   };
 
-  const toggleCollapse = () => setIsCollapsed((prev) => !prev);
-
   return (
-    <nav className="navbar navbar-expand-md navbar-dark bg-dark fixed-top shadow-sm">
+    <nav className="navbar navbar-expand-xl navbar-dark fixed-top shadow-sm portfolio-navbar">
       <div className="container-fluid">
-        {/* Brand Logo */}
-        <a className="navbar-brand" href="#">
+        <a
+          className="navbar-brand"
+          href="#biography"
+          onClick={(e) => {
+            e.preventDefault();
+            setIsCollapsed(false);
+            onNavClick("Biography");
+          }}
+        >
           <LOGO />
         </a>
 
-        {/* Toggle Button for Mobile */}
         <button
           className="navbar-toggler"
           type="button"
-          onClick={toggleCollapse}
+          onClick={() => setIsCollapsed((prev) => !prev)}
           aria-controls="navbarToggler"
           aria-expanded={isCollapsed}
           aria-label="Toggle navigation"
         >
-          <span className="navbar-toggler-icon"></span>
+          <span className="navbar-toggler-icon" />
         </button>
 
-        {/* Collapsible Menu */}
-        <div
-          className={`collapse navbar-collapse ${isCollapsed ? "show" : ""}`}
-          id="navbarToggler"
-        >
-          <ul className="navbar-nav ms-auto mb-2 mb-lg-0">
-            {menuItems.map((item) => (
-              <li className="nav-item" key={item.page}>
+        <div className={`collapse navbar-collapse ${isCollapsed ? "show" : ""}`} id="navbarToggler">
+          <ul className="navbar-nav ms-auto mb-2 mb-xl-0">
+            {MENU_ITEMS.map((item) => (
+              <li className="nav-item" key={item.id}>
                 <a
-                  href={item.link || "#"}
-                  className={`nav-link ${activePage === item.page ? "active" : ""} ${
+                  href={item.link || `#${item.id}`}
+                  className={`nav-link ${activeSection === item.label ? "active" : ""} ${
                     item.disabled ? "disabled" : ""
                   }`}
                   onClick={(e) => {

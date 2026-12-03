@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from "react";
+import { Mail, MapPin, Phone, User } from "lucide-react";
 
-const Footer = ({ isFullWidth }) => {
+const Footer = () => {
   const [footerData, setFooterData] = useState(null);
 
   useEffect(() => {
-    fetch('https://raw.githubusercontent.com/8-chems/myportfolio-src/main/data/info.json')
+    fetch("https://raw.githubusercontent.com/8-chems/myportfolio-src/main/data/info.json")
       .then((res) => res.json())
       .then((data) => setFooterData(data))
       .catch((err) => console.error("Failed to load footer data:", err));
@@ -13,24 +14,37 @@ const Footer = ({ isFullWidth }) => {
   if (!footerData) return null;
 
   return (
-    <footer className={isFullWidth ? 'footer-full-width' : 'footer'}>
+    <footer className="portfolio-footer">
       <div className="footer-wrapper">
-        <p className="fs-5">
-          <i className="fa fa-user"></i> {footerData.name}@{footerData.year}
+        <p className="footer-item">
+          <User size={15} />
+          <span>
+            {footerData.name} &copy; {footerData.year}
+          </span>
         </p>
-        <p>
-          <i className="fa fa-phone"></i> {footerData.phone}
-        </p>
-        <p>
-          <i className="fa fa-envelope-square"></i>{' '}
-          <a href={`mailto:${footerData.email}`}>{footerData.email}</a>
-        </p>
-        <p>
-          <i className="fa fa-map-marker"></i>{' '}
-          <a href={footerData.labUrl}>
-            {footerData.labName}, {footerData.institution}, {footerData.city}
-          </a>
-        </p>
+
+        {footerData.phone && (
+          <p className="footer-item">
+            <Phone size={15} />
+            <span>{footerData.phone}</span>
+          </p>
+        )}
+
+        {footerData.email && (
+          <p className="footer-item">
+            <Mail size={15} />
+            <a href={`mailto:${footerData.email}`}>{footerData.email}</a>
+          </p>
+        )}
+
+        {footerData.labName && (
+          <p className="footer-item">
+            <MapPin size={15} />
+            <a href={footerData.labUrl} target="_blank" rel="noopener noreferrer">
+              {footerData.labName}, {footerData.institution}, {footerData.city}
+            </a>
+          </p>
+        )}
       </div>
     </footer>
   );

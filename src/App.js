@@ -1,80 +1,87 @@
+import "./css/base.css";
+import "./css/layout.css";
+import "./css/components.css";
+import "./css/responsive.css";
+import "./css/contact.css";
+import "./css/logo.css";
+import "./css/pdfviewer.css";
 
-import './css/components.css'
-import './css/layout.css'
-import './css/responsive.css'
-import './css/base.css'
-import './css/pdfviewer.css'
-
-import './css/contact.css'
-import './css/logo.css'
-
-import React, { useState } from 'react';
+import React, { useEffect, useState } from "react";
 
 import Header from "./components/Header";
-import NavBar from "./components/NavBar";
-
+import NavBar, { MENU_ITEMS } from "./components/NavBar";
 import Footer from "./components/Footer";
-import Breadcrumb from "./components/sections/BreadCrumb"
 
-import BiographySection from "./components/sections/BiographySection"
-import EducationSection from "./components/sections/EducationSection"
-import ResearchWorkSection from "./components/sections/ResearchWorkSection"
-import ResearchInterestSection from "./components/sections/ResearchInterestSection"
+import BiographySection from "./components/sections/BiographySection";
+import EducationSection from "./components/sections/EducationSection";
+import ResearchWorkSection from "./components/sections/ResearchWorkSection";
+import ResearchInterestSection from "./components/sections/ResearchInterestSection";
+import ExperienceSection from "./components/sections/ExperienceSection";
+import HardSkills from "./components/sections/HardSkillsSection";
+import Projects from "./components/sections/ProjectsSection";
+import NewsSection from "./components/sections/NewsSection";
+import CVSection from "./components/sections/CVSection";
+import ContactSection from "./components/ContactSection";
 
-import ExperienceSection from "./components/sections/ExperienceSection"
-import HardSkills from "./components/sections/HardSkillsSection"
-import Projects from "./components/sections/ProjectsSection"
-import NewsSection from "./components/sections/NewsSection"
+const SECTION_MAP = {
+  Biography: BiographySection,
+  Education: EducationSection,
+  "Research Work": ResearchWorkSection,
+  "Research Interest": ResearchInterestSection,
+  Experiences: ExperienceSection,
+  Skills: HardSkills,
+  Projects: Projects,
+  News: NewsSection,
+  CV: CVSection,
+  Contact: ContactSection,
+};
 
-import CVSection from "./components/sections/CVSection"
-import ContactSection from './components/ContactSection';
-
-
-
-
-
-
-
-
+const getInitialSection = () => {
+  const hash = window.location.hash.replace(/^#/, "").toLowerCase();
+  const match = MENU_ITEMS.find(
+    (item) => !item.disabled && !item.link && item.id === hash
+  );
+  return match ? match.label : "Biography";
+};
 
 function App() {
- 
-  // State to track the active section
-  const [activeSection, setActiveSection] = useState('Biography'); // Default active section is 'home'
+  const [activeSection, setActiveSection] = useState(getInitialSection);
 
-  // Function to handle navbar button click
-  const handleNavClick = (section = 'Biography') => {
+  useEffect(() => {
+    const handleHashChange = () => {
+      setActiveSection(getInitialSection());
+    };
+    window.addEventListener("hashchange", handleHashChange);
+    return () => window.removeEventListener("hashchange", handleHashChange);
+  }, []);
+
+  const handleNavClick = (section = "Biography") => {
     setActiveSection(section);
+    const match = MENU_ITEMS.find((item) => item.label === section);
+    if (match?.id && window.location.hash !== `#${match.id}`) {
+      window.history.replaceState(null, "", `#${match.id}`);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+  const ActiveComponent = SECTION_MAP[activeSection] || BiographySection;
+
   return (
-    <div>
-      <NavBar onNavClick={handleNavClick} />
- <Header />
-      
+    <div className="portfolio-app">
+      <NavBar activeSection={activeSection} onNavClick={handleNavClick} />
 
-        <div className="content-wrapper" style={{ marginTop: '70px' }}>
+      <div className="portfolio-shell">
+        <Header />
 
-          {/*activeSection != 'Lectures' && <Breadcrumb />*/}
-
-          <main id="content">
-            {activeSection === 'Biography' && <BiographySection />}
-            {activeSection === 'Education' && <EducationSection />}
-            {activeSection === 'Research Work' && <ResearchWorkSection />}
-            {activeSection === 'Research Interest' && <ResearchInterestSection />}
-            {activeSection === 'Experiences' && <ExperienceSection />}
-            {activeSection === 'Skills' && <HardSkills />}
-            {activeSection === 'Projects' && <Projects />}
-            {activeSection === 'News' && <NewsSection />}
-
-            {activeSection === 'CV' && <CVSection />}
-            {activeSection === 'Contact' && <ContactSection />}
-
-          </main>
-
+        <div className="main-column">
+          <div className="content-wrapper">
+            <main id="content">
+              <ActiveComponent />
+            </main>
+          </div>
+          <Footer />
         </div>
-      
-
-      <Footer isFullWidth={activeSection === 'Lectures' ? true : false} />
+      </div>
     </div>
   );
 }

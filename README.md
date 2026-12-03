@@ -1,70 +1,63 @@
-# Getting Started with Create React App
+# Portfolio — Chemseddine Berbague
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Personal academic and developer portfolio built with React, Bootstrap 5, Lucide icons, and PDF.js. Content (biography, projects, publications, skills, experiences, news, and CV PDF) is dynamically loaded from [`8-chems/myportfolio-src`](https://github.com/8-chems/myportfolio-src).
 
-## Available Scripts
+## Features
 
-In the project directory, you can run:
+- **Responsive Two-Column Layout**: Fixed profile sidebar on desktop with social links and location badge, adapting to a stacked layout on tablet and mobile viewports.
+- **Section Navigation with Hash Routing**: Supports direct URL hashes (`#biography`, `#education`, `#research-interest`, `#experiences`, `#research-work`, `#skills`, `#projects`, `#news`, `#cv`, `#contact`).
+- **Projects Portfolio**: Filter by category, project type, or status; search by keyword/year/institute/tag; paginate results; inspect full markdown details in a modal; and render project previews via `CardImage` with deterministic image loading and SVG/gradient fallbacks.
+- **News & Updates**: Searchable, sortable announcements with image previews and markdown modal view.
+- **Skills & Visual Analytics**: Fetches [`skills.json`](https://raw.githubusercontent.com/8-chems/myportfolio-src/main/data/skills.json) and [`hardskills.json`](https://raw.githubusercontent.com/8-chems/myportfolio-src/main/data/hardskills.json) from `8-chems/myportfolio-src`, rendered with tabbed domains (`Tools & Languages` included), Domain Radar, Breakdown Bars, and Hierarchical Skill Tree Graph.
+- **Research & Development**: Fetches [`research_interests.json`](https://raw.githubusercontent.com/8-chems/myportfolio-src/main/data/research_interests.json) from `8-chems/myportfolio-src` in a lightweight tabbed layout supporting both R&D pillars (such as **LLMs & Knowledge Graphs**) and legacy topic lists.
+- **Built-in CV PDF Viewer**: Renders [`Chemseddine_Berbague_Portfolio.pdf`](https://github.com/8-chems/myportfolio-src/blob/main/cv/Chemseddine_Berbague_Portfolio.pdf) directly in the browser using `pdfjs-dist` with pagination, zoom controls, GitHub source link, and direct PDF download.
+- **Contact Form**: Integrated with Formspree alongside direct academic and social links.
 
-### `npm start`
+## Project Structure
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+```text
+├── public/
+│   ├── images/                  # Profile, banner, and icon assets
+│   ├── index.html               # HTML template and fonts
+│   └── pdf.worker.min.mjs       # PDF.js worker served locally
+├── src/
+│   ├── components/
+│   │   ├── common/              # Shared CardImage, DetailModal, MarkdownRenderer
+│   │   ├── sections/            # Biography, Education, Research, Skills, Projects, News, CV
+│   │   ├── ContactSection.js
+│   │   ├── Footer.js
+│   │   ├── Header.js
+│   │   └── NavBar.js
+│   ├── css/                     # Modular stylesheets (base, layout, components, responsive, contact, logo)
+│   ├── App.js                   # Main application shell & hash section routing
+│   ├── App.test.js              # Unit & component tests
+│   └── index.js
+└── .github/workflows/prod.yml   # GitHub Actions build & deploy to gh-pages
+```
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Getting Started Locally
 
-### `npm test`
+### Prerequisites
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- Node.js 18+ (CI uses Node.js 20)
+- npm
 
-### `npm run build`
+### Installation & Run
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```bash
+npm install
+npm start
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+Open [http://localhost:3000](http://localhost:3000) in your browser to inspect the app locally.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### Available Scripts
 
-### `npm run eject`
+- `npm start` — Starts the development server at `http://localhost:3000`.
+- `npm test` — Runs the Jest / React Testing Library test suite (`CI=true npm test -- --watchAll=false` for a single non-interactive run).
+- `npm run build` — Creates an optimized production build in `build/`.
+- `npm run copy-assets` — Copies `pdf.worker.min.mjs` from `node_modules/pdfjs-dist/build/` into `public/` (note: `public/pdf.worker.min.mjs` is already tracked in the repository).
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## Deployment
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Pushes to the `develop` branch trigger [`.github/workflows/prod.yml`](.github/workflows/prod.yml), which installs dependencies, runs `npm run build`, and deploys `./build` to the `gh-pages` branch.

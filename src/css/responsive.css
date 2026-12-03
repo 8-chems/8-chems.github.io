@@ -1,0 +1,49 @@
+/* Responsive Layout Breakpoints */
+@media (max-width: 991.98px) {
+  .portfolio-shell {
+    flex-direction: column;
+  }
+
+  .portfolio-sidebar {
+    position: relative;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: auto;
+    padding: 2rem 1.25rem;
+  }
+
+  .sidebar-avatar {
+    width: 110px;
+    height: 110px;
+  }
+
+  .main-column {
+    margin-left: 0;
+    width: 100%;
+    min-height: auto;
+  }
+
+  .content-wrapper {
+    padding: 1.5rem 1.25rem 2.5rem;
+  }
+
+  .portfolio-footer {
+    padding: 1.5rem 1.25rem;
+  }
+
+  .portfolio-footer .footer-wrapper {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .content-wrapper {
+    padding: 1.25rem 0.9rem 2rem;
+  }
+
+  .portfolio-toolbar {
+    padding: 1rem !important;
+  }
+}

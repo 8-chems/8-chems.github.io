@@ -1,274 +1,392 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { ChevronLeft, ChevronRight, ExternalLink, RotateCcw, Search } from "lucide-react";
+import CardImage from "../common/CardImage";
+import DetailModal from "../common/DetailModal";
+import MarkdownRenderer from "../common/MarkdownRenderer";
 
-// Markdown Renderer
-const MarkdownRenderer = ({ content }) => {
-  const renderMarkdown = (text) => {
-    return text.split("\n").map((line, index) => {
-      if (line.startsWith("# ")) {
-        return <h1 key={index} className="h2 mb-3">{line.slice(2)}</h1>;
-      } else if (line.startsWith("## ")) {
-        return <h2 key={index} className="h3 mb-2">{line.slice(3)}</h2>;
-      } else if (line.startsWith("- **") && line.includes("**:")) {
-        const parts = line.slice(2).split("**:");
-        return (
-          <li key={index} className="ms-4">
-            <strong>{parts[0]}</strong>:{parts[1]}
-          </li>
-        );
-      } else if (line.startsWith("- ")) {
-        return <li key={index} className="ms-4">{line.slice(2)}</li>;
-      } else if (line.trim() === "") {
-        return <br key={index} />;
-      } else {
-        return <p key={index} className="mb-2">{line}</p>;
-      }
-    });
-  };
+const ITEMS_PER_PAGE = 12;
 
-  return <div className="prose max-w-none">{renderMarkdown(content)}</div>;
+const TYPE_BADGE_CLASS = {
+  Development: "badge-soft-indigo",
+  "Research Collaboration": "badge-soft-emerald",
+  "Data Science": "badge-soft-blue",
 };
 
-// Project Card Image with Unsplash Fallback
-const CardImage = ({ src, alt, tags = [], title = "" }) => {
-  const [imgSrc, setImgSrc] = useState(src || null);
-  const [loading, setLoading] = useState(!src);
-
-  useEffect(() => {
-    if (!src) {
-      // Build a relevant query from title + first 2 tags
-      const query = encodeURIComponent(
-        [title, ...tags.slice(0, 2)].filter(Boolean).join(" ")
-      );
-      // Unsplash Source API — no API key needed
-      const unsplashUrl = `https://source.unsplash.com/featured/800x400?${query}`;
-      setImgSrc(unsplashUrl);
-      setLoading(false);
-    }
-  }, [src, tags, title]);
-
-  const handleError = () => {
-    // If Unsplash fails, fall back to a generic tech image
-    setImgSrc(`https://source.unsplash.com/featured/800x400?technology,project`);
-  };
-
-  return (
-    <div
-      style={{
-        width: "100%",
-        height: "160px",
-        overflow: "hidden",
-        borderBottom: "1px solid #e5e7eb",
-        background: "#f3f4f6",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        flexShrink: 0,
-      }}
-    >
-      {loading ? (
-        <span style={{ fontSize: "12px", color: "#9ca3af" }}>Loading image...</span>
-      ) : (
-        <img
-          src={imgSrc}
-          alt={alt}
-          onError={handleError}
-          style={{
-            width: "100%",
-            height: "100%",
-            objectFit: "cover",
-            display: "block",
-          }}
-        />
-      )}
-    </div>
-  );
+const STATUS_BADGE_CLASS = {
+  Ongoing: "badge-soft-blue",
+  Offered: "badge-soft-emerald",
+  Done: "badge-soft-amber",
+  Completed: "badge-soft-cyan",
 };
 
-// Main Component
 const Projects = () => {
   const [projects, setProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [filterCategory, setFilterCategory] = useState("All");
   const [filterType, setFilterType] = useState("All");
   const [filterStatus, setFilterStatus] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
-  const [showModal, setShowModal] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
   const [selectedProject, setSelectedProject] = useState(null);
 
-  useEffect(() => {
+  const fetchProjects = () => {
+    setLoading(true);
+    setError(null);
     fetch("https://raw.githubusercontent.com/8-chems/myportfolio-src/main/data/projects.json")
-      .then((res) => res.json())
-      .then((data) => setProjects(data))
-      .catch((err) => console.error("Failed to load project data:", err));
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
+        setProjects(Array.isArray(data) ? data : []);
+      })
+      .catch((err) => {
+        console.error("Failed to load project data:", err);
+        setError("Unable to load projects right now. Please try again.");
+      })
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    fetchProjects();
   }, []);
 
-  const handleShowModal = (project) => {
-    setSelectedProject(project);
-    setShowModal(true);
+  const categories = useMemo(
+    () => ["All", ...new Set(projects.map((p) => p.category).filter(Boolean))],
+    [projects]
+  );
+  const types = useMemo(
+    () => ["All", ...new Set(projects.map((p) => p.type).filter(Boolean))],
+    [projects]
+  );
+  const statuses = useMemo(
+    () => ["All", ...new Set(projects.map((p) => p.status).filter(Boolean))],
+    [projects]
+  );
+
+  const filteredProjects = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    return projects.filter((project) => {
+      const matchesCategory = filterCategory === "All" || project.category === filterCategory;
+      const matchesType = filterType === "All" || project.type === filterType;
+      const matchesStatus = filterStatus === "All" || project.status === filterStatus;
+      const matchesSearch =
+        !query ||
+        (project.title || "").toLowerCase().includes(query) ||
+        (project.institute || "").toLowerCase().includes(query) ||
+        String(project.year || "").toLowerCase().includes(query) ||
+        (project.description || "").toLowerCase().includes(query) ||
+        (project.tags || []).some((tag) => tag.toLowerCase().includes(query));
+
+      return matchesCategory && matchesType && matchesStatus && matchesSearch;
+    });
+  }, [projects, filterCategory, filterType, filterStatus, searchQuery]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filterCategory, filterType, filterStatus, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredProjects.length / ITEMS_PER_PAGE));
+  const paginatedProjects = useMemo(() => {
+    const start = (currentPage - 1) * ITEMS_PER_PAGE;
+    return filteredProjects.slice(start, start + ITEMS_PER_PAGE);
+  }, [filteredProjects, currentPage]);
+
+  const hasActiveFilters =
+    filterCategory !== "All" ||
+    filterType !== "All" ||
+    filterStatus !== "All" ||
+    searchQuery.trim() !== "";
+
+  const resetFilters = () => {
+    setFilterCategory("All");
+    setFilterType("All");
+    setFilterStatus("All");
+    setSearchQuery("");
   };
 
-  const handleCloseModal = () => {
-    setSelectedProject(null);
-    setShowModal(false);
-  };
-
-  const filteredProjects = projects.filter((project) => {
-    const matchesCategory = filterCategory === "All" || project.category === filterCategory;
-    const matchesType = filterType === "All" || project.type === filterType;
-    const matchesStatus = filterStatus === "All" || project.status === filterStatus;
-    const matchesSearch =
-      project.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      project.institute.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      project.year.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      project.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      project.tags.some((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase()));
-    return matchesCategory && matchesType && matchesStatus && matchesSearch;
-  });
-
-  const getStatusColor = (status) => {
-    switch (status) {
-      case "Ongoing": return "bg-primary";
-      case "Offered": return "bg-success";
-      case "Done": return "bg-warning";
-      case "Completed": return "bg-info";
-      default: return "bg-secondary";
-    }
-  };
-
-  const getTypeColor = (type) => {
-    switch (type) {
-      case "Development": return "bg-purple";
-      case "Research Collaboration": return "bg-success";
-      case "Data Science": return "bg-primary";
-      default: return "bg-warning";
-    }
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
-    <div className="bg-light py-4 min-vh-100">
-      <div className="container">
-        <h2 className="display-5 fw-bold mb-4 text-center text-primary">
-          Projects Portfolio
-        </h2>
+    <section className="page active section-container" id="page-7">
+      <div className="section-header text-center mb-4">
+        <h2 className="section-title">Projects Portfolio</h2>
+        <p className="section-subtitle mb-0">
+          Explore research collaborations, open-source repositories, and data science notebooks.
+        </p>
+      </div>
 
-        {/* Filters */}
-        <div className="row g-3 mb-4">
+      {/* Filters & Search Toolbar */}
+      <div className="portfolio-toolbar card border-0 shadow-sm mb-4">
+        <div className="row g-3">
           <div className="col-md-4">
-            <label htmlFor="projectCategory" className="form-label fw-medium">Filter by Category:</label>
-            <select id="projectCategory" className="form-select" value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)}>
-              <option value="All">All</option>
-              <option value="Supervision">Supervision</option>
-              <option value="Kaggle">Kaggle</option>
-              <option value="GitHub">GitHub</option>
+            <label htmlFor="projectCategory" className="form-label small fw-semibold text-muted">
+              Category
+            </label>
+            <select
+              id="projectCategory"
+              className="form-select form-select-sm"
+              value={filterCategory}
+              onChange={(e) => setFilterCategory(e.target.value)}
+            >
+              {categories.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
             </select>
           </div>
+
           <div className="col-md-4">
-            <label htmlFor="projectType" className="form-label fw-medium">Filter by Project Type:</label>
-            <select id="projectType" className="form-select" value={filterType} onChange={(e) => setFilterType(e.target.value)}>
-              <option value="All">All</option>
-              <option value="Development">Development</option>
-              <option value="Research Collaboration">Research Collaboration</option>
-              <option value="Data Science">Data Science</option>
+            <label htmlFor="projectType" className="form-label small fw-semibold text-muted">
+              Project Type
+            </label>
+            <select
+              id="projectType"
+              className="form-select form-select-sm"
+              value={filterType}
+              onChange={(e) => setFilterType(e.target.value)}
+            >
+              {types.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
             </select>
           </div>
+
           <div className="col-md-4">
-            <label htmlFor="projectStatus" className="form-label fw-medium">Filter by Project Status:</label>
-            <select id="projectStatus" className="form-select" value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
-              <option value="All">All</option>
-              <option value="Ongoing">Ongoing</option>
-              <option value="Offered">Offered</option>
-              <option value="Done">Done</option>
-              <option value="Completed">Completed</option>
+            <label htmlFor="projectStatus" className="form-label small fw-semibold text-muted">
+              Status
+            </label>
+            <select
+              id="projectStatus"
+              className="form-select form-select-sm"
+              value={filterStatus}
+              onChange={(e) => setFilterStatus(e.target.value)}
+            >
+              {statuses.map((st) => (
+                <option key={st} value={st}>
+                  {st}
+                </option>
+              ))}
             </select>
           </div>
-        </div>
 
-        {/* Search */}
-        <div className="mb-4">
-          <label htmlFor="searchQuery" className="form-label fw-medium">Search by Keyword, Year, or Institute:</label>
-          <input
-            id="searchQuery"
-            type="text"
-            className="form-control"
-            placeholder="Enter keyword..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
-
-        {/* Project Cards */}
-        <div className="row row-cols-1 row-cols-md-2 g-4">
-          {filteredProjects.length > 0 ? (
-            filteredProjects.map((project, index) => (
-              <div key={index} className="col">
-                <div
-                  className="card h-100"
-                  onClick={() => handleShowModal(project)}
-                  style={{ cursor: "pointer" }}
-                >
-                  <CardImage
-                    src={project.image}
-                    alt={`${project.title} preview`}
-                    tags={project.tags}
-                    title={project.title}
-                  />
-                  <div className="card-body">
-                    <h3 className="card-title h5 mb-3 fw-bold">{project.title}</h3>
-                    <p className="text-muted mb-1"><strong>Institute:</strong> {project.institute}</p>
-                    <p className="text-muted mb-1"><strong>Year:</strong> {project.year}</p>
-                    <p className="text-muted mb-1"><strong>Category:</strong> {project.category}</p>
-                    <div className="d-flex flex-wrap gap-2 mb-2">
-                      <span className={`badge ${getTypeColor(project.type)}`}>{project.type}</span>
-                      <span className={`badge ${getStatusColor(project.status)}`}>{project.status}</span>
-                    </div>
-                    <p><strong>Description:</strong> {project.description}</p>
-                    {project.link && (
-                      <p>
-                        <strong>Link:</strong>{" "}
-                        <a href={project.link} onClick={(e) => e.stopPropagation()} target="_blank" rel="noreferrer">
-                          {project.link}
-                        </a>
-                      </p>
-                    )}
-                    <div className="d-flex flex-wrap gap-2 mt-2">
-                      {project.tags.map((tag, i) => (
-                        <span key={i} className="badge bg-secondary">{tag}</span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))
-          ) : (
-            <div className="col-12 text-center py-5">
-              <p className="text-muted fs-5">No projects found matching the criteria.</p>
+          <div className="col-12">
+            <label htmlFor="searchQuery" className="form-label small fw-semibold text-muted">
+              Search
+            </label>
+            <div className="input-group input-group-sm">
+              <span className="input-group-text bg-white text-muted">
+                <Search size={15} />
+              </span>
+              <input
+                id="searchQuery"
+                type="text"
+                className="form-control"
+                placeholder="Filter by keyword, year, institute, or technology tag..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
             </div>
+          </div>
+        </div>
+
+        <div className="d-flex flex-wrap justify-content-between align-items-center mt-3 pt-2 border-top small text-muted gap-2">
+          <span>
+            Showing <strong>{paginatedProjects.length}</strong> of{" "}
+            <strong>{filteredProjects.length}</strong> matching projects
+            {projects.length !== filteredProjects.length ? ` (${projects.length} total)` : ""}
+          </span>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
+              onClick={resetFilters}
+            >
+              <RotateCcw size={13} />
+              <span>Reset filters</span>
+            </button>
           )}
         </div>
-
-        {/* Modal */}
-        <div
-          className={`modal fade ${showModal ? "show d-block" : ""}`}
-          tabIndex="-1"
-          style={{ backgroundColor: "rgba(0, 0, 0, 0.5)" }}
-        >
-          <div className="modal-dialog modal-lg">
-            <div className="modal-content">
-              <div className="modal-header">
-                <h5 className="modal-title">{selectedProject?.title}</h5>
-                <button type="button" className="btn-close" onClick={handleCloseModal}></button>
-              </div>
-              <div className="modal-body" style={{ maxHeight: "60vh", overflowY: "auto" }}>
-                {selectedProject && <MarkdownRenderer content={selectedProject.detailedDescription} />}
-              </div>
-              <div className="modal-footer">
-                <button type="button" className="btn btn-secondary" onClick={handleCloseModal}>Close</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
       </div>
-    </div>
+
+      {/* Loading & Error */}
+      {loading && (
+        <div className="text-center py-5">
+          <div className="spinner mx-auto mb-3" />
+          <p className="text-muted text-center">Loading projects...</p>
+        </div>
+      )}
+
+      {!loading && error && (
+        <div className="alert alert-danger d-flex justify-content-between align-items-center">
+          <span>{error}</span>
+          <button type="button" className="btn btn-sm btn-outline-danger" onClick={fetchProjects}>
+            Retry
+          </button>
+        </div>
+      )}
+
+      {/* Project Cards */}
+      {!loading && !error && (
+        <>
+          <div className="row row-cols-1 row-cols-md-2 g-4">
+            {paginatedProjects.length > 0 ? (
+              paginatedProjects.map((project, index) => (
+                <div key={`${project.title}-${index}`} className="col">
+                  <article
+                    className="card portfolio-card h-100 border-0 shadow-sm"
+                    onClick={() => setSelectedProject(project)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setSelectedProject(project);
+                      }
+                    }}
+                  >
+                    <CardImage
+                      src={project.image}
+                      alt={`${project.title} preview`}
+                      tags={project.tags}
+                      title={project.title}
+                      category={project.category}
+                      type={project.type}
+                    />
+                    <div className="card-body d-flex flex-column p-4">
+                      <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <h3 className="h5 fw-bold text-dark mb-0 portfolio-card-title">
+                          {project.title}
+                        </h3>
+                        {project.year && project.year !== "N/A" && (
+                          <span className="badge bg-light text-dark border flex-shrink-0">
+                            {project.year}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="d-flex flex-wrap gap-2 mb-3">
+                        {project.type && (
+                          <span className={`portfolio-badge ${TYPE_BADGE_CLASS[project.type] || "badge-soft-slate"}`}>
+                            {project.type}
+                          </span>
+                        )}
+                        {project.status && (
+                          <span className={`portfolio-badge ${STATUS_BADGE_CLASS[project.status] || "badge-soft-slate"}`}>
+                            {project.status}
+                          </span>
+                        )}
+                      </div>
+
+                      <p className="text-muted small mb-3 portfolio-card-desc">
+                        {project.description}
+                      </p>
+
+                      <div className="mt-auto">
+                        {project.tags?.length > 0 && (
+                          <div className="d-flex flex-wrap gap-1 mb-3">
+                            {project.tags.map((tag, i) => (
+                              <span key={i} className="portfolio-tag">
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+
+                        <div className="d-flex justify-content-between align-items-center pt-2 border-top small">
+                          <span className="text-muted fw-medium">{project.institute}</span>
+                          {project.link && (
+                            <a
+                              href={project.link}
+                              onClick={(e) => e.stopPropagation()}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-primary fw-semibold d-inline-flex align-items-center gap-1"
+                            >
+                              <span>View</span>
+                              <ExternalLink size={13} />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                </div>
+              ))
+            ) : (
+              <div className="col-12 text-center py-5">
+                <p className="text-muted fs-5 text-center">No projects found matching your criteria.</p>
+                {hasActiveFilters && (
+                  <button type="button" className="btn btn-outline-primary btn-sm" onClick={resetFilters}>
+                    Show all projects
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <nav aria-label="Projects pagination" className="d-flex justify-content-center align-items-center gap-2 mt-4 pt-2">
+              <button
+                type="button"
+                className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"
+                disabled={currentPage === 1}
+                onClick={() => handlePageChange(currentPage - 1)}
+              >
+                <ChevronLeft size={15} />
+                <span>Previous</span>
+              </button>
+
+              <span className="small text-muted px-2">
+                Page <strong>{currentPage}</strong> of <strong>{totalPages}</strong>
+              </span>
+
+              <button
+                type="button"
+                className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"
+                disabled={currentPage === totalPages}
+                onClick={() => handlePageChange(currentPage + 1)}
+              >
+                <span>Next</span>
+                <ChevronRight size={15} />
+              </button>
+            </nav>
+          )}
+        </>
+      )}
+
+      {/* Project Details Modal */}
+      <DetailModal
+        isOpen={Boolean(selectedProject)}
+        onClose={() => setSelectedProject(null)}
+        title={selectedProject?.title}
+        subtitle={
+          selectedProject
+            ? `${selectedProject.institute || ""} • ${selectedProject.category || ""} ${
+                selectedProject.year && selectedProject.year !== "N/A"
+                  ? `• ${selectedProject.year}`
+                  : ""
+              }`
+            : ""
+        }
+        link={selectedProject?.link}
+        linkLabel="Open Repository / Notebook"
+      >
+        {selectedProject && (
+          <MarkdownRenderer
+            content={selectedProject.detailedDescription || selectedProject.description || ""}
+          />
+        )}
+      </DetailModal>
+    </section>
   );
 };
 

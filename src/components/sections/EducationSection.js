@@ -1,90 +1,98 @@
 import React from "react";
+import { Building2, ExternalLink, GraduationCap } from "lucide-react";
+
+const DEGREES = [
+  {
+    degree: "PhD in Computer Science",
+    year: "2021",
+    institution: "Badji Mokhtar University, Annaba, Algeria",
+    institutionUrl: "https://www.univ-annaba.dz",
+    summary:
+      "During my doctoral research, I focused on improving recommendation quality in e-commerce applications. I proposed a multi-objective genetic-based clustering algorithm to balance diversity, novelty, and relevance of recommendations—often conflicting quality metrics. This approach utilized optimization and data reduction techniques to group users into diverse clusters, achieving comparative results to similar methodologies.",
+    links: [
+      {
+        label: "Slideshare Presentation",
+        url: "https://www.slideshare.net/chemeseddineberbegue/study-of-relevancy-diversity-and-novelty-in-recommender-systems",
+      },
+    ],
+    note: "Contact me to request a copy of my thesis.",
+  },
+  {
+    degree: "MSc in Science and Technologies of Information and Communication",
+    year: "2015",
+    institution: "Badji Mokhtar University, Annaba, Algeria",
+    institutionUrl: "https://www.univ-annaba.dz",
+    summary:
+      "In my Master's project, I developed a Java application to explore, query, and filter semantic knowledge from OWL/RDFS ontologies using SPARQL and association rule techniques. The validated results enriched the information system by reintegration.",
+    links: [
+      {
+        label: "Slideshare Presentation",
+        url: "https://www.slideshare.net/chemeseddineberbegue/ontologies-mining-using-association-rules",
+      },
+      {
+        label: "GitHub Repository",
+        url: "https://github.com/8-chems/OntologyMiner",
+      },
+    ],
+  },
+];
 
 const EducationSection = () => {
   return (
-    <div className="page active" id="page-2" style={{ color: "#343a40" }}>
-      <div className="container">
-        <h2 className="fw-bold text-center mb-4" id="education_section" style={{ color: "#007bff" }}>
+    <section className="page active section-container" id="page-2">
+      <div className="section-header text-center mb-4">
+        <h2 className="section-title" id="education_section">
           Education
         </h2>
-
-        {/* PhD Section */}
-        <div className="mb-5">
-          <h4 className="mb-3">
-            <span className="bg-light rounded-pill px-3 py-2 d-inline-block" style={{ fontSize: "1.2rem" }}>
-              <i className="fa fa-graduation-cap text-primary"></i> PhD in Computer Science, 2021
-            </span>
-          </h4>
-          <p className="mb-2">
-            <i className="fa fa-university text-secondary me-2"></i>
-            <a
-              href="https://www.univ-annaba.dz"
-             
-              className="text-decoration-none text-primary"
-            >
-              Badji Mokhtar University, Annaba, Algeria
-            </a>
-          </p>
-          <p>
-            During my doctoral research, I focused on improving recommendation quality in e-commerce applications. 
-            I proposed a multi-objective genetic-based clustering algorithm to balance diversity, novelty, and relevance 
-            of recommendations—often conflicting quality metrics. This approach utilized optimization and data reduction 
-            techniques to group users into diverse clusters, achieving comparative results to similar methodologies. 
-          </p>
-          <p>
-            For a detailed presentation, visit 
-            <a
-              href="https://www.slideshare.net/chemeseddineberbegue/study-of-relevancy-diversity-and-novelty-in-recommender-systems"
-            
-              className="text-decoration-none text-primary"
-            >
-              <b> Slideshare</b>
-            </a>, or contact me to request a copy of my thesis.
-          </p>
-        </div>
-
-        {/* MSc Section */}
-        <div>
-          <h4 className="mb-3">
-            <span className="bg-light rounded-pill px-3 py-2 d-inline-block" style={{ fontSize: "1.2rem" }}>
-              <i className="fa fa-graduation-cap text-primary"></i> MSc in Science and Technologies of Information and Communication, 2015
-            </span>
-          </h4>
-          <p className="mb-2">
-            <i className="fa fa-university text-secondary me-2"></i>
-            <a
-              href="https://www.univ-annaba.dz"
-             
-              className="text-decoration-none text-primary"
-            >
-              Badji Mokhtar University, Annaba, Algeria
-            </a>
-          </p>
-          <p>
-            In my Master's project, I developed a Java application to explore, query, and filter semantic knowledge 
-            from OWL/RDFS ontologies using SPARQL and association rule techniques. The validated results enriched the 
-            information system by reintegration. 
-          </p>
-          <p>
-            For more details, visit 
-            <a
-              href="https://www.slideshare.net/chemeseddineberbegue/ontologies-mining-using-association-rules"
-             
-              className="text-decoration-none text-primary"
-            >
-              <b> Slideshare</b>
-            </a>. The code is available on 
-            <a
-              href="https://github.com/8-chems/OntologyMiner"
-              
-              className="text-decoration-none text-primary"
-            >
-              <b> GitHub</b>
-            </a>.
-          </p>
-        </div>
+        <p className="section-subtitle mb-0">
+          Academic degrees and graduate research milestones.
+        </p>
       </div>
-    </div>
+
+      <div className="d-flex flex-column gap-4">
+        {DEGREES.map((item) => (
+          <article key={item.degree} className="section-card">
+            <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+              <h3 className="h5 fw-bold text-dark d-flex align-items-center gap-2 mb-0">
+                <GraduationCap size={20} className="text-primary flex-shrink-0" />
+                <span>{item.degree}</span>
+              </h3>
+              <span className="portfolio-badge badge-soft-blue">{item.year}</span>
+            </div>
+
+            <p className="small text-muted d-flex align-items-center gap-2 mb-3">
+              <Building2 size={15} className="flex-shrink-0" />
+              <a
+                href={item.institutionUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary fw-medium"
+              >
+                {item.institution}
+              </a>
+            </p>
+
+            <p className="text-secondary mb-3">{item.summary}</p>
+
+            <div className="d-flex flex-wrap align-items-center gap-2">
+              {item.links.map((link) => (
+                <a
+                  key={link.url}
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"
+                >
+                  <span>{link.label}</span>
+                  <ExternalLink size={13} />
+                </a>
+              ))}
+              {item.note && <span className="small text-muted ms-1">{item.note}</span>}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
   );
 };
 
