@@ -76,9 +76,10 @@ const MOCK_SKILLS = [
 ];
 
 const MOCK_HARDSKILLS = [
+  ...MOCK_SKILLS,
   {
     title: "Programming Languages",
-    tools: [{ name: "Python", url: "https://python.org", level: 9 }],
+    tools: [{ name: "Python", url: "https://python.org" }],
   },
 ];
 
@@ -124,12 +125,6 @@ beforeEach(() => {
       return Promise.resolve({
         ok: true,
         json: () => Promise.resolve(MOCK_HARDSKILLS),
-      });
-    }
-    if (target.includes("skills.json")) {
-      return Promise.resolve({
-        ok: true,
-        json: () => Promise.resolve(MOCK_SKILLS),
       });
     }
     if (target.includes("research_interests.json")) {

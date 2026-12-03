@@ -23,8 +23,6 @@ import {
   SkillTaxonomyTree,
 } from "./SkillGraphs";
 
-const REMOTE_SKILLS_URL =
-  "https://raw.githubusercontent.com/8-chems/myportfolio-src/main/data/skills.json";
 const REMOTE_HARDSKILLS_URL =
   "https://raw.githubusercontent.com/8-chems/myportfolio-src/main/data/hardskills.json";
 
@@ -65,41 +63,37 @@ const normalizeCategory = (cat, index) => ({
 
 const HardSkills = () => {
   const [skillsData, setSkillsData] = useState([]);
+  const [legacyTools, setLegacyTools] = useState([]);
   const [activeTabId, setActiveTabId] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [graphView, setGraphView] = useState("analytics");
-  const [legacyTools, setLegacyTools] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    Promise.allSettled([
-      fetch(REMOTE_SKILLS_URL).then((res) => {
+    fetch(REMOTE_HARDSKILLS_URL)
+      .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
-      }),
-      fetch(REMOTE_HARDSKILLS_URL).then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      }),
-    ]).then(([skillsResult, toolsResult]) => {
-      const rawSkills =
-        skillsResult.status === "fulfilled" && Array.isArray(skillsResult.value)
-          ? skillsResult.value
-          : [];
+      })
+      .then((data) => {
+        const list = Array.isArray(data) ? data : [];
+        const domainItems = list
+          .filter((item) => Array.isArray(item.groups) && item.groups.length > 0)
+          .map(normalizeCategory);
+        const toolItems = list.filter(
+          (item) => Array.isArray(item.tools) && item.tools.length > 0
+        );
 
-      const normalizedSkills = rawSkills.map(normalizeCategory);
-      setSkillsData(normalizedSkills);
-      setActiveTabId(normalizedSkills[0]?.id || TOOLING_TAB_ID);
-
-      if (
-        toolsResult.status === "fulfilled" &&
-        Array.isArray(toolsResult.value)
-      ) {
-        setLegacyTools(toolsResult.value);
-      }
-
-      setLoading(false);
-    });
+        setSkillsData(domainItems);
+        setLegacyTools(toolItems);
+        setActiveTabId(domainItems[0]?.id || (toolItems.length > 0 ? TOOLING_TAB_ID : ""));
+      })
+      .catch((err) => {
+        console.error("Failed to load hardskills.json:", err);
+        setError("Unable to load skills data right now.");
+      })
+      .finally(() => setLoading(false));
   }, []);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -182,77 +176,79 @@ const HardSkills = () => {
           <div className="spinner mx-auto mb-2" />
           <p className="text-muted text-center mb-0">Loading skills...</p>
         </div>
+      ) : error ? (
+        <div className="alert alert-warning mb-0">{error}</div>
       ) : (
         <>
-          {/* Interactive Graph Card (shown when skills.json domains are available) */}
+          {/* Interactive Graph Card */}
           {skillsData.length > 0 && (
             <div className="section-card mb-4">
-            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-3 border-bottom">
-              <div>
-                <h3 className="h6 fw-bold text-dark mb-1">
-                  {graphView === "analytics"
-                    ? "Domain Coverage Radar & Breakdown"
-                    : "Interactive Skill Taxonomy Tree"}
-                </h3>
-                <p className="small text-muted mb-0">
-                  {graphView === "analytics"
-                    ? "Select any domain vertex or bar to switch the active skill tab below."
-                    : "Hover or click a domain node to inspect its sub-disciplines."}
-                </p>
-              </div>
-
-              <div
-                className="btn-group btn-group-sm"
-                role="group"
-                aria-label="Skill graph view mode"
-              >
-                <button
-                  type="button"
-                  className={`btn btn-outline-primary d-inline-flex align-items-center gap-1 ${
-                    graphView === "analytics" ? "active" : ""
-                  }`}
-                  onClick={() => setGraphView("analytics")}
-                >
-                  <BarChart3 size={14} />
-                  <span>Radar &amp; Bars</span>
-                </button>
-                <button
-                  type="button"
-                  className={`btn btn-outline-primary d-inline-flex align-items-center gap-1 ${
-                    graphView === "network" ? "active" : ""
-                  }`}
-                  onClick={() => setGraphView("network")}
-                >
-                  <Network size={14} />
-                  <span>Skill Tree</span>
-                </button>
-              </div>
-            </div>
-
-            {graphView === "analytics" ? (
-              <div className="row g-4 align-items-center">
-                <div className="col-lg-6">
-                  <DomainRadarChart
-                    categories={skillsData}
-                    selectedId={isSearching ? "" : activeTabId}
-                    onSelectCategory={handleSelectFromGraph}
-                  />
+              <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-3 border-bottom">
+                <div>
+                  <h3 className="h6 fw-bold text-dark mb-1">
+                    {graphView === "analytics"
+                      ? "Domain Coverage Radar & Breakdown"
+                      : "Interactive Skill Taxonomy Tree"}
+                  </h3>
+                  <p className="small text-muted mb-0">
+                    {graphView === "analytics"
+                      ? "Select any domain vertex or bar to switch the active skill tab below."
+                      : "Hover or click a domain node to inspect its sub-disciplines."}
+                  </p>
                 </div>
-                <div className="col-lg-6">
-                  <CategoryBarChart
-                    categories={skillsData}
-                    selectedId={isSearching ? "" : activeTabId}
-                    onSelectCategory={handleSelectFromGraph}
-                  />
+
+                <div
+                  className="btn-group btn-group-sm"
+                  role="group"
+                  aria-label="Skill graph view mode"
+                >
+                  <button
+                    type="button"
+                    className={`btn btn-outline-primary d-inline-flex align-items-center gap-1 ${
+                      graphView === "analytics" ? "active" : ""
+                    }`}
+                    onClick={() => setGraphView("analytics")}
+                  >
+                    <BarChart3 size={14} />
+                    <span>Radar &amp; Bars</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`btn btn-outline-primary d-inline-flex align-items-center gap-1 ${
+                      graphView === "network" ? "active" : ""
+                    }`}
+                    onClick={() => setGraphView("network")}
+                  >
+                    <Network size={14} />
+                    <span>Skill Tree</span>
+                  </button>
                 </div>
               </div>
-            ) : (
-              <SkillTaxonomyTree
-                categories={skillsData}
-                selectedId={isSearching ? "" : activeTabId}
-                onSelectCategory={handleSelectFromGraph}
-              />
-            )}
+
+              {graphView === "analytics" ? (
+                <div className="row g-4 align-items-center">
+                  <div className="col-lg-6">
+                    <DomainRadarChart
+                      categories={skillsData}
+                      selectedId={isSearching ? "" : activeTabId}
+                      onSelectCategory={handleSelectFromGraph}
+                    />
+                  </div>
+                  <div className="col-lg-6">
+                    <CategoryBarChart
+                      categories={skillsData}
+                      selectedId={isSearching ? "" : activeTabId}
+                      onSelectCategory={handleSelectFromGraph}
+                    />
+                  </div>
+                </div>
+              ) : (
+                <SkillTaxonomyTree
+                  categories={skillsData}
+                  selectedId={isSearching ? "" : activeTabId}
+                  onSelectCategory={handleSelectFromGraph}
+                />
+              )}
             </div>
           )}
 
