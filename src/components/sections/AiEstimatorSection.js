@@ -1,9 +1,9 @@
 import React from "react";
 
 const ESTIMATOR_URL =
-  "https://8-chems.github.io/freelance-ai-platform/client/?embed=1&name=Chemseddine%20Berbague";
+  "https://8-chems.github.io/freelance-ai-platform/client/?embed=1&theme=light&name=Chemseddine%20Berbague";
 const ESTIMATOR_FULL_URL =
-  "https://8-chems.github.io/freelance-ai-platform/client/?name=Chemseddine%20Berbague";
+  "https://8-chems.github.io/freelance-ai-platform/client/?theme=light&name=Chemseddine%20Berbague";
 
 export default function AiEstimatorSection() {
   return (
@@ -36,7 +36,7 @@ export default function AiEstimatorSection() {
           height: "85vh",
           border: "1px solid rgba(148, 163, 184, 0.35)",
           borderRadius: "12px",
-          background: "#0b0d14",
+          background: "#f4f5fa",
         }}
       />
     </section>
