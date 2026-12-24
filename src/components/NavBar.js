@@ -10,7 +10,7 @@ export const MENU_ITEMS = [
   { id: "skills", label: "Skills" },
   { id: "projects", label: "Projects" },
   { id: "news", label: "News" },
-  { id: "tools", label: "Tools", disabled: true },
+  { id: "tools", label: "AI Estimator" },
   { id: "lectures", label: "Lectures", link: "https://8-chems.github.io/lectures/" },
   { id: "cv", label: "CV" },
   { id: "contact", label: "Contact" },

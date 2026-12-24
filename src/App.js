@@ -21,6 +21,7 @@ import HardSkills from "./components/sections/HardSkillsSection";
 import Projects from "./components/sections/ProjectsSection";
 import NewsSection from "./components/sections/NewsSection";
 import CVSection from "./components/sections/CVSection";
+import AiEstimatorSection from "./components/sections/AiEstimatorSection";
 import ContactSection from "./components/ContactSection";
 
 const SECTION_MAP = {
@@ -32,6 +33,7 @@ const SECTION_MAP = {
   Skills: HardSkills,
   Projects: Projects,
   News: NewsSection,
+  "AI Estimator": AiEstimatorSection,
   CV: CVSection,
   Contact: ContactSection,
 };
