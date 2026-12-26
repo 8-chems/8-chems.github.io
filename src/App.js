@@ -22,9 +22,6 @@ import Projects from "./components/sections/ProjectsSection";
 import NewsSection from "./components/sections/NewsSection";
 import CVSection from "./components/sections/CVSection";
 import AiEstimatorSection from "./components/sections/AiEstimatorSection";
-import ServicesSection from "./components/sections/ServicesSection";
-import CaseStudies from "./components/sections/CaseStudies";
-import TutoringSection from "./components/sections/TutoringSection";
 import ContactSection from "./components/ContactSection";
 
 const ProjectsPage = () => (

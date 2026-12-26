@@ -25,6 +25,8 @@ jobs:
         run: npm install
 
       - name: Build React app
+        env:
+          REACT_APP_CHATBOT_SCRIPT_URL: ${{ vars.CHATBOT_SCRIPT_URL }}
         run: npm run build
 
       - name: Deploy to GitHub Pages
