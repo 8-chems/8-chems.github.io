@@ -1,0 +1,43 @@
+/* Navbar Brand Logo */
+.brand-logo {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.brand-bar-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: 11px;
+  transition: transform 0.2s ease;
+}
+
+.brand-bar {
+  width: 100%;
+  border-radius: 2px 2px 0 0;
+  transition: height 0.25s ease, background-color 0.25s ease;
+}
+
+.brand-logo-letter {
+  color: #f8fafc;
+  font-size: 0.95rem;
+  line-height: 1;
+  margin-top: 3px;
+  transition: color 0.2s ease;
+}
+
+.brand-bar-container:hover {
+  transform: translateY(-2px);
+}
+
+.brand-bar-container:hover .brand-bar {
+  background-color: #fd3519 !important;
+}
+
+.brand-bar-container:hover .brand-logo-letter {
+  color: #fd3519;
+}
