@@ -83,10 +83,10 @@ const ResearchInterestSection = () => {
     <section className="page active section-container" id="page-3">
       <div className="section-header text-center mb-4">
         <h2 className="section-title" id="research_interest_section">
-          Research &amp; Development
+          Expertise &amp; research
         </h2>
         <p className="section-subtitle mb-0">
-          Core R&amp;D pillars bridging scientific exploration and production AI.
+          Applied areas and the research behind them.
         </p>
       </div>
 

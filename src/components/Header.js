@@ -68,7 +68,7 @@ const Header = () => {
           className="sidebar-avatar"
         />
         <h1 className="sidebar-name">Chemseddine Berbague</h1>
-        <p className="sidebar-role">Data Scientist &amp; Developer</p>
+        <p className="sidebar-role">Data Scientist &amp; Applied AI Engineer</p>
         <span className="sidebar-location">
           <MapPin size={14} />
           <span>{location}</span>

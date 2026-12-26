@@ -243,7 +243,7 @@ test("Skills section loads remote skills JSON, uses domain tabs, and switches gr
 
 test("Research Interest section renders remote R&D pillars and supports All tab", async () => {
   render(<App />);
-  fireEvent.click(screen.getByRole("link", { name: "Research Interest" }));
+  fireEvent.click(screen.getByRole("link", { name: "Expertise" }));
 
   expect(
     await screen.findByRole("heading", {

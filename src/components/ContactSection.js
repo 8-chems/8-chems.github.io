@@ -33,9 +33,9 @@ const ContactSection = () => {
   return (
     <section className="page active section-container contact-section" id="page-12">
       <div className="section-header text-center mb-4">
-        <h2 className="section-title">Contact</h2>
+        <h2 className="section-title">Have a data or AI project in mind?</h2>
         <p className="section-subtitle mb-0">
-          Reach out for research collaborations, supervision, or software projects.
+          Open to freelance work, research collaborations and supervision.
         </p>
       </div>
 

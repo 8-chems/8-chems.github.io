@@ -3,15 +3,16 @@ import LOGO from "./sections/logo";
 
 export const MENU_ITEMS = [
   { id: "biography", label: "Biography" },
-  { id: "education", label: "Education" },
-  { id: "research-interest", label: "Research Interest" },
-  { id: "experiences", label: "Experiences" },
-  { id: "research-work", label: "Research Work" },
-  { id: "skills", label: "Skills" },
+  { id: "services", label: "Services" },
+  { id: "tutoring", label: "Tutoring" },
   { id: "projects", label: "Projects" },
+  { id: "research-interest", label: "Expertise" },
+  { id: "skills", label: "Skills" },
+  { id: "experiences", label: "Experiences" },
+  { id: "research-work", label: "Publications" },
+  { id: "education", label: "Education", hidden: true },
   { id: "news", label: "News" },
-  { id: "tools", label: "Tools", disabled: true },
-  { id: "lectures", label: "Lectures", link: "https://8-chems.github.io/lectures/" },
+  { id: "tools", label: "AI Estimator" },
   { id: "cv", label: "CV" },
   { id: "contact", label: "Contact" },
 ];
@@ -56,7 +57,7 @@ function NavBar({ activeSection, onNavClick }) {
 
         <div className={`collapse navbar-collapse ${isCollapsed ? "show" : ""}`} id="navbarToggler">
           <ul className="navbar-nav ms-auto mb-2 mb-xl-0">
-            {MENU_ITEMS.map((item) => (
+            {MENU_ITEMS.filter((item) => !item.hidden).map((item) => (
               <li className="nav-item" key={item.id}>
                 <a
                   href={item.link || `#${item.id}`}

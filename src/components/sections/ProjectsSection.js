@@ -87,11 +87,29 @@ const Projects = () => {
     setCurrentPage(1);
   }, [filterCategory, filterType, filterStatus, searchQuery]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredProjects.length / ITEMS_PER_PAGE));
+  const [featured, setFeatured] = useState([]);
+  const [showAll, setShowAll] = useState(false);
+
+  useEffect(() => {
+    fetch("https://raw.githubusercontent.com/8-chems/myportfolio-src/main/data/featured_projects.json")
+      .then((res) => res.json())
+      .then((data) => setFeatured(Array.isArray(data) ? data : []))
+      .catch((err) => console.error("Failed to load featured projects:", err));
+  }, []);
+
+  const featuredProjects = featured
+    .map((title) => projects.find((p) => p.title === title))
+    .filter(Boolean);
+  const isFiltering =
+    [filterCategory, filterType, filterStatus].some((v) => v !== "All") || searchQuery.trim() !== "";
+  const showFeatured = !showAll && !isFiltering && featuredProjects.length > 0;
+  const visibleProjects = showFeatured ? featuredProjects : filteredProjects;
+
+  const totalPages = Math.max(1, Math.ceil(visibleProjects.length / ITEMS_PER_PAGE));
   const paginatedProjects = useMemo(() => {
     const start = (currentPage - 1) * ITEMS_PER_PAGE;
-    return filteredProjects.slice(start, start + ITEMS_PER_PAGE);
-  }, [filteredProjects, currentPage]);
+    return visibleProjects.slice(start, start + ITEMS_PER_PAGE);
+  }, [visibleProjects, currentPage]);
 
   const hasActiveFilters =
     filterCategory !== "All" ||
@@ -200,9 +218,21 @@ const Projects = () => {
         <div className="d-flex flex-wrap justify-content-between align-items-center mt-3 pt-2 border-top small text-muted gap-2">
           <span>
             Showing <strong>{paginatedProjects.length}</strong> of{" "}
-            <strong>{filteredProjects.length}</strong> matching projects
-            {projects.length !== filteredProjects.length ? ` (${projects.length} total)` : ""}
+            <strong>{visibleProjects.length}</strong> {showFeatured ? "selected" : "matching"} projects
+            {projects.length !== visibleProjects.length ? ` (${projects.length} total)` : ""}
           </span>
+          {featuredProjects.length > 0 && !isFiltering && (
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-primary"
+              onClick={() => {
+                setShowAll((v) => !v);
+                setCurrentPage(1);
+              }}
+            >
+              {showAll ? "Show selected only" : "Show all projects"}
+            </button>
+          )}
           {hasActiveFilters && (
             <button
               type="button"

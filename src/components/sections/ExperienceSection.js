@@ -59,14 +59,14 @@ const ExperienceSection = () => {
       ) : (
         <>
           <ExperienceGroup
-            title="Academic Experiences"
-            icon={GraduationCap}
-            items={academicExperiences}
-          />
-          <ExperienceGroup
             title="Professional Experiences"
             icon={Briefcase}
             items={professionalExperiences}
+          />
+          <ExperienceGroup
+            title="Academic Experiences"
+            icon={GraduationCap}
+            items={academicExperiences}
           />
         </>
       )}
