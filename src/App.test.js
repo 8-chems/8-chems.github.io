@@ -149,13 +149,13 @@ test("renders portfolio header and navigation", async () => {
   await waitFor(() => {
     expect(screen.getByText(/Chemseddine Berbague/i)).toBeInTheDocument();
   });
-  expect(screen.getByRole("link", { name: "Projects" })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Case Studies" })).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "CV" })).toBeInTheDocument();
 });
 
 test("Projects section renders images without Unsplash URLs", async () => {
   render(<App />);
-  fireEvent.click(screen.getByRole("link", { name: "Projects" }));
+  fireEvent.click(screen.getByRole("link", { name: "Case Studies" }));
 
   const previewImg = await screen.findByAltText("Image Analyzer preview");
   expect(previewImg).toHaveAttribute("src");

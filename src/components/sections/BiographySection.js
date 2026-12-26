@@ -41,7 +41,7 @@ const BiographySection = () => {
         )}
 
         <div className="d-flex flex-wrap gap-2 mb-4">
-          <a className="btn btn-primary" href="#projects">See my projects</a>
+          <a className="btn btn-primary" href="#projects">See my case studies</a>
           <a className="btn btn-outline-primary" href="#services">See my services</a>
           <a className="btn btn-outline-primary" href="#contact">Discuss a project</a>
         </div>

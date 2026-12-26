@@ -1,27 +1,44 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import LOGO from "./sections/logo";
 
 export const MENU_ITEMS = [
-  { id: "biography", label: "Biography" },
+  { id: "biography", label: "Biography", text: "Home" },
   { id: "services", label: "Services & Estimator" },
-  { id: "projects", label: "Projects" },
-  { id: "research-interest", label: "Expertise" },
-  { id: "skills", label: "Skills" },
-  { id: "experiences", label: "Experiences" },
+  { id: "projects", label: "Projects", text: "Case Studies" },
+  { id: "experiences", label: "Experiences", group: "About" },
+  { id: "skills", label: "Skills", group: "About" },
+  { id: "research-interest", label: "Expertise", group: "About" },
+  { id: "cv", label: "CV", group: "About" },
   { id: "research-work", label: "Publications", group: "Research & Teaching" },
   { id: "tutoring", label: "Tutoring", group: "Research & Teaching" },
   { id: "lectures", label: "Lecture materials", link: "https://8-chems.github.io/lectures/", group: "Research & Teaching" },
-  { id: "education", label: "Education", hidden: true },
   { id: "news", label: "News" },
+  { id: "contact", label: "Contact", text: "Contact me", cta: true },
+  { id: "education", label: "Education", hidden: true },
   { id: "tools", label: "AI Estimator", hidden: true },
-  { id: "cv", label: "CV" },
-  { id: "contact", label: "Contact" },
 ];
 
 function NavBar({ activeSection, onNavClick }) {
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   const [openGroup, setOpenGroup] = useState(null);
+
+  const navRef = useRef(null);
+
+  // Close menus on Escape or on a click outside the navbar.
+  useEffect(() => {
+    const close = (e) => {
+      if (e.type === "keydown" ? e.key !== "Escape" : navRef.current?.contains(e.target)) return;
+      setOpenGroup(null);
+      setIsCollapsed(false);
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, []);
 
   const handleClick = (item) => {
     setOpenGroup(null);
@@ -34,7 +51,7 @@ function NavBar({ activeSection, onNavClick }) {
   };
 
   return (
-    <nav className="navbar navbar-expand-xl navbar-dark fixed-top shadow-sm portfolio-navbar">
+    <nav ref={navRef} className="navbar navbar-expand-lg navbar-dark fixed-top shadow-sm portfolio-navbar">
       <div className="container-fluid">
         <a
           className="navbar-brand"
@@ -60,25 +77,26 @@ function NavBar({ activeSection, onNavClick }) {
         </button>
 
         <div className={`collapse navbar-collapse ${isCollapsed ? "show" : ""}`} id="navbarToggler">
-          <ul className="navbar-nav ms-auto mb-2 mb-xl-0">
+          <ul className="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center">
             {MENU_ITEMS.filter((item) => !item.hidden).map((item, i, visible) => {
               const link = (entry, className) => (
                 <a
                   key={entry.id}
                   href={entry.link || `#${entry.id}`}
                   className={`${className} ${activeSection === entry.label ? "active" : ""}`}
+                  aria-current={activeSection === entry.label ? "page" : undefined}
                   onClick={(e) => {
                     e.preventDefault();
                     handleClick(entry);
                   }}
                 >
-                  {entry.label}
+                  {entry.text || entry.label}
                 </a>
               );
               if (!item.group) {
                 return (
                   <li className="nav-item" key={item.id}>
-                    {link(item, "nav-link")}
+                    {link(item, item.cta ? "nav-link nav-cta" : "nav-link")}
                   </li>
                 );
               }

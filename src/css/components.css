@@ -589,3 +589,47 @@
   margin-top: 0.22rem;
 }
 
+
+/* Navbar: contact button, dropdowns, mobile panel */
+.portfolio-navbar .nav-link.nav-cta {
+  background-color: #2563eb;
+  color: #ffffff;
+  font-weight: 600;
+  text-align: center;
+  padding-inline: 1rem;
+}
+
+.portfolio-navbar .nav-link.nav-cta:hover,
+.portfolio-navbar .nav-link.nav-cta.active {
+  background-color: #1d4ed8;
+}
+
+.portfolio-navbar .nav-link:focus-visible,
+.portfolio-navbar .dropdown-item:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+.portfolio-navbar .dropdown-menu {
+  border-radius: 10px;
+  padding: 0.4rem;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+}
+
+.portfolio-navbar .dropdown-item {
+  border-radius: 6px;
+  font-size: 0.9rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.portfolio-navbar .dropdown-item.active {
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+@media (max-width: 991.98px) {
+  .portfolio-navbar .navbar-collapse {
+    max-height: calc(100vh - var(--navbar-height));
+    overflow-y: auto;
+  }
+}

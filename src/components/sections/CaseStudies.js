@@ -15,7 +15,7 @@ const CaseStudies = () => {
   return (
     <section className="section-container mb-4">
       <div className="section-header text-center mb-4">
-        <h2 className="section-title">Selected projects</h2>
+        <h2 className="section-title">Case studies</h2>
         <p className="section-subtitle mb-0">The problem and how it was solved.</p>
       </div>
       <div className="row row-cols-1 row-cols-md-2 g-3">
