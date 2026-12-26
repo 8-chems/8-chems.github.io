@@ -3,7 +3,7 @@ import LOGO from "./sections/logo";
 
 export const MENU_ITEMS = [
   { id: "biography", label: "Biography" },
-  { id: "services", label: "Services" },
+  { id: "services", label: "Services & Estimator" },
   { id: "projects", label: "Projects" },
   { id: "research-interest", label: "Expertise" },
   { id: "skills", label: "Skills" },
@@ -13,7 +13,7 @@ export const MENU_ITEMS = [
   { id: "lectures", label: "Lecture materials", link: "https://8-chems.github.io/lectures/", group: "Research & Teaching" },
   { id: "education", label: "Education", hidden: true },
   { id: "news", label: "News" },
-  { id: "tools", label: "AI Estimator" },
+  { id: "tools", label: "AI Estimator", hidden: true },
   { id: "cv", label: "CV" },
   { id: "contact", label: "Contact" },
 ];

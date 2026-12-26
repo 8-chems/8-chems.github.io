@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 
+import AiEstimatorSection from "./AiEstimatorSection";
+
 const URL = "https://raw.githubusercontent.com/8-chems/myportfolio-src/main/data/services.json";
 
 const ServicesSection = () => {
@@ -18,6 +20,7 @@ const ServicesSection = () => {
         <h2 className="section-title">Services</h2>
         <p className="section-subtitle mb-0">What I can build with you.</p>
       </div>
+      <AiEstimatorSection />
       <div className="row row-cols-1 row-cols-md-2 g-3">
         {items.map((item) => (
           <div className="col" key={item.title}>

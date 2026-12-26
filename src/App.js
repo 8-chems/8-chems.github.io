@@ -21,7 +21,6 @@ import HardSkills from "./components/sections/HardSkillsSection";
 import Projects from "./components/sections/ProjectsSection";
 import NewsSection from "./components/sections/NewsSection";
 import CVSection from "./components/sections/CVSection";
-import AiEstimatorSection from "./components/sections/AiEstimatorSection";
 import ServicesSection from "./components/sections/ServicesSection";
 import CaseStudies from "./components/sections/CaseStudies";
 import TutoringSection from "./components/sections/TutoringSection";
@@ -35,7 +34,7 @@ const ProjectsPage = () => (
 );
 
 const SECTION_MAP = {
-  Services: ServicesSection,
+  "Services & Estimator": ServicesSection,
   Tutoring: TutoringSection,
   Biography: BiographySection,
   Education: EducationSection,
@@ -45,7 +44,7 @@ const SECTION_MAP = {
   Skills: HardSkills,
   Projects: ProjectsPage,
   News: NewsSection,
-  "AI Estimator": AiEstimatorSection,
+  "AI Estimator": ServicesSection,
   CV: CVSection,
   Contact: ContactSection,
 };
