@@ -47,7 +47,7 @@ const ExperienceSection = () => {
           Experiences
         </h2>
         <p className="section-subtitle mb-0">
-          Academic teaching, research positions, and industry roles.
+          Industry and R&D roles, followed by academic work.
         </p>
       </div>
 
@@ -59,12 +59,12 @@ const ExperienceSection = () => {
       ) : (
         <>
           <ExperienceGroup
-            title="Professional Experiences"
+            title="Industry and R&D Experience"
             icon={Briefcase}
             items={professionalExperiences}
           />
           <ExperienceGroup
-            title="Academic Experiences"
+            title="Academic Work"
             icon={GraduationCap}
             items={academicExperiences}
           />
