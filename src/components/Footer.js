@@ -1,71 +1,63 @@
 import React, { useEffect, useState } from "react";
-import { Mail, MapPin, Phone, User } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 import ConsentBanner from "./common/ConsentBanner";
+import "./css/Footer.css";
 
 const DATA_URL = "https://raw.githubusercontent.com/8-chems/myportfolio-src/main/data/info.json";
 
 const Footer = () => {
-  const [footerData, setFooterData] = useState(null);
+  const [data, setData] = useState({});
 
   useEffect(() => {
-    fetch(DATA_URL)
+    const controller = new AbortController();
+    fetch(DATA_URL, { signal: controller.signal })
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
       })
-      .then(setFooterData)
-      .catch((err) => console.error("Failed to load footer data:", err));
+      .then((json) => setData(json || {}))
+      .catch((err) => {
+        if (err.name !== "AbortError") console.error("Failed to load footer data:", err);
+      });
+    return () => controller.abort();
   }, []);
 
-  const location = [footerData?.labName, footerData?.institution, footerData?.city]
-    .filter(Boolean)
-    .join(", ");
+  const { name, year, email, phone, labName, institution, city, labUrl } = data;
+  const location = [...new Set([labName, institution, city].filter(Boolean))].join(", ");
+
+  const links = [
+    email && { Icon: Mail, text: email, href: `mailto:${email}` },
+    phone && !/x/i.test(phone) && { Icon: Phone, text: phone, href: `tel:${String(phone).replace(/[^+\d]/g, "")}` },
+    location && { Icon: MapPin, text: location, href: labUrl, external: true },
+  ].filter(Boolean);
 
   return (
     <footer className="portfolio-footer">
-      {footerData && (
-        <div className="footer-wrapper">
-          <p className="footer-item">
-            <User size={15} aria-hidden="true" />
-            <span>
-              {footerData.name} &copy; {footerData.year || new Date().getFullYear()}
-            </span>
-          </p>
+      <div className="footer-main">
+        {name && <p className="footer-name">{name}</p>}
+        {links.length > 0 && (
+          <ul className="footer-links">
+            {links.map(({ Icon, text, href, external }) => (
+              <li key={text}>
+                <Icon size={16} aria-hidden="true" />
+                {href ? (
+                  <a href={href} {...(external && { target: "_blank", rel: "noopener noreferrer" })}>
+                    {text}
+                  </a>
+                ) : (
+                  <span>{text}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
 
-          {footerData.phone && (
-            <p className="footer-item">
-              <Phone size={15} aria-hidden="true" />
-              <a href={`tel:${String(footerData.phone).replace(/[^+\d]/g, "")}`}>{footerData.phone}</a>
-            </p>
-          )}
-
-          {footerData.email && (
-            <p className="footer-item">
-              <Mail size={15} aria-hidden="true" />
-              <a href={`mailto:${footerData.email}`}>{footerData.email}</a>
-            </p>
-          )}
-
-          {location && (
-            <p className="footer-item">
-              <MapPin size={15} aria-hidden="true" />
-              {footerData.labUrl ? (
-                <a href={footerData.labUrl} target="_blank" rel="noopener noreferrer">
-                  {location}
-                </a>
-              ) : (
-                <span>{location}</span>
-              )}
-            </p>
-          )}
-        </div>
-      )}
-
-      <p className="text-center mb-0">
+      <div className="footer-bottom">
+        <span>&copy; {year || new Date().getFullYear()} {name}</span>
         <a href={`${process.env.PUBLIC_URL}/privacy.html`}>Privacy</a>
-      </p>
+      </div>
 
-      {/* Outside the data check, so the banner shows even if the fetch fails. */}
       <ConsentBanner />
     </footer>
   );
