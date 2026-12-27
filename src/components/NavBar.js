@@ -8,7 +8,7 @@ export const MENU_ITEMS = [
   { id: "tools", icon: "stars", label: "AI Estimator", group: "Services", highlight: true },
   { id: "projects", icon: "kanban", label: "Projects", text: "Case Studies" },
   { id: "experiences", icon: "briefcase", label: "Experiences", group: "About" },
-  { id: "education", icon: "mortarboard", label: "Education & Certifications", group: "About" },
+  { id: "education", icon: "mortarboard", label: "Education", text:"Education & Certifications" , group: "About" },
   { id: "skills", icon: "tools", label: "Skills", group: "About" },
   { id: "research-interest", icon: "lightbulb", label: "Expertise", group: "About" },
   { id: "cv", icon: "file-earmark-person", label: "CV", group: "About" },
