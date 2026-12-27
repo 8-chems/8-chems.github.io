@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Mail, MapPin, Phone, User } from "lucide-react";
-import ConsentBanner from "./ConsentBanner";
+import ConsentBanner from "./common/ConsentBanner";
 
 const DATA_URL = "https://raw.githubusercontent.com/8-chems/myportfolio-src/main/data/info.json";
 
