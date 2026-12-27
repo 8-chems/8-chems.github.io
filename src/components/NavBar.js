@@ -1,36 +1,43 @@
 import React, { useEffect, useRef, useState } from "react";
-import LOGO from "./sections/logo";
+import Logo from "./sections/logo";
+import "bootstrap-icons/font/bootstrap-icons.css";
 
 export const MENU_ITEMS = [
-  { id: "biography", label: "Biography", text: "Home" },
-  { id: "services", label: "Services & Estimator" },
-  { id: "projects", label: "Projects", text: "Case Studies" },
-  { id: "experiences", label: "Experiences", group: "About" },
-  { id: "skills", label: "Skills", group: "About" },
-  { id: "research-interest", label: "Expertise", group: "About" },
-  { id: "cv", label: "CV", group: "About" },
-  { id: "research-work", label: "Publications", group: "Research & Teaching" },
-  { id: "tutoring", label: "Tutoring", group: "Research & Teaching" },
-  { id: "lectures", label: "Lecture materials", link: "https://8-chems.github.io/lectures/", group: "Research & Teaching" },
-  { id: "news", label: "News" },
-  { id: "contact", label: "Contact", text: "Contact me", cta: true },
-  { id: "education", label: "Education", hidden: true },
-  { id: "tools", label: "AI Estimator", hidden: true },
+  { id: "biography", icon: "house", label: "Biography", text: "Home" },
+  { id: "services", icon: "calculator", label: "Services & Estimator", text: "Services & Quote", group: "Services" },
+  { id: "tools", icon: "stars", label: "AI Estimator", group: "Services", highlight: true },
+  { id: "projects", icon: "kanban", label: "Projects", text: "Case Studies" },
+  { id: "experiences", icon: "briefcase", label: "Experiences", group: "About" },
+  { id: "education", icon: "mortarboard", label: "Education", group: "About" },
+  { id: "skills", icon: "tools", label: "Skills", group: "About" },
+  { id: "research-interest", icon: "lightbulb", label: "Expertise", group: "About" },
+  { id: "cv", icon: "file-earmark-person", label: "CV", group: "About" },
+  { id: "research-work", icon: "journal-text", label: "Publications", group: "Research & Teaching" },
+  { id: "tutoring", icon: "person-video3", label: "Tutoring", group: "Research & Teaching" },
+  { id: "lectures", icon: "easel", label: "Lecture materials", link: "https://8-chems.github.io/lectures/", group: "Research & Teaching" },
+  { id: "news", icon: "newspaper", label: "News" },
+  { id: "contact", icon: "send", label: "Contact", text: "Let’s work together", cta: true },
 ];
 
+const GROUP_ICONS = { Services: "grid", About: "person", "Research & Teaching": "book" };
+
+const Icon = ({ name }) => (name ? <i className={`bi bi-${name} me-2`} aria-hidden="true" /> : null);
+
 function NavBar({ activeSection, onNavClick }) {
-  const [isCollapsed, setIsCollapsed] = useState(false);
-
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState(null);
-
   const navRef = useRef(null);
+
+  const closeMenus = () => {
+    setOpenGroup(null);
+    setIsMenuOpen(false);
+  };
 
   // Close menus on Escape or on a click outside the navbar.
   useEffect(() => {
     const close = (e) => {
       if (e.type === "keydown" ? e.key !== "Escape" : navRef.current?.contains(e.target)) return;
-      setOpenGroup(null);
-      setIsCollapsed(false);
+      closeMenus();
     };
     document.addEventListener("mousedown", close);
     document.addEventListener("keydown", close);
@@ -40,68 +47,71 @@ function NavBar({ activeSection, onNavClick }) {
     };
   }, []);
 
-  const handleClick = (item) => {
-    setOpenGroup(null);
-    setIsCollapsed(false);
-    if (item.link) {
-      window.open(item.link, "_blank", "noopener,noreferrer");
-    } else {
-      onNavClick(item.label);
-    }
+  const handleClick = (e, item) => {
+    closeMenus();
+    // External links and Ctrl/Cmd/Shift-clicks keep the browser's default behaviour.
+    if (item.link || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    onNavClick(item.label);
   };
 
+  const renderLink = (item, className) => {
+    const isActive = activeSection === item.label;
+    return (
+      <a
+        key={item.id}
+        href={item.link || `#${item.id}`}
+        target={item.link ? "_blank" : undefined}
+        rel={item.link ? "noopener noreferrer" : undefined}
+        className={`${className} ${item.highlight ? "fw-semibold text-primary-emphasis bg-primary-subtle rounded" : ""} ${isActive ? "active" : ""}`}
+        aria-current={isActive ? "page" : undefined}
+        onClick={(e) => handleClick(e, item)}
+      >
+        <Icon name={item.icon} />
+        {item.text || item.label}
+        {item.highlight && <span className="badge text-bg-warning ms-2">New</span>}
+      </a>
+    );
+  };
+
+  const visibleItems = MENU_ITEMS.filter((item) => !item.hidden);
+
   return (
-    <nav ref={navRef} className="navbar navbar-expand-lg navbar-dark fixed-top shadow-sm portfolio-navbar">
+    <nav ref={navRef} className="navbar navbar-expand-xl navbar-dark fixed-top shadow-sm portfolio-navbar">
       <div className="container-fluid">
         <a
           className="navbar-brand"
           href="#biography"
-          onClick={(e) => {
-            e.preventDefault();
-            setIsCollapsed(false);
-            onNavClick("Biography");
-          }}
+          aria-label="Home"
+          onClick={(e) => handleClick(e, MENU_ITEMS[0])}
         >
-          <LOGO />
+          <Logo />
         </a>
 
         <button
           className="navbar-toggler"
           type="button"
-          onClick={() => setIsCollapsed((prev) => !prev)}
+          onClick={() => setIsMenuOpen((prev) => !prev)}
           aria-controls="navbarToggler"
-          aria-expanded={isCollapsed}
+          aria-expanded={isMenuOpen}
           aria-label="Toggle navigation"
         >
           <span className="navbar-toggler-icon" />
         </button>
 
-        <div className={`collapse navbar-collapse ${isCollapsed ? "show" : ""}`} id="navbarToggler">
-          <ul className="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center">
-            {MENU_ITEMS.filter((item) => !item.hidden).map((item, i, visible) => {
-              const link = (entry, className) => (
-                <a
-                  key={entry.id}
-                  href={entry.link || `#${entry.id}`}
-                  className={`${className} ${activeSection === entry.label ? "active" : ""}`}
-                  aria-current={activeSection === entry.label ? "page" : undefined}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleClick(entry);
-                  }}
-                >
-                  {entry.text || entry.label}
-                </a>
-              );
+        <div className={`collapse navbar-collapse ${isMenuOpen ? "show" : ""}`} id="navbarToggler">
+          <ul className="navbar-nav ms-auto mb-2 mb-xl-0 align-items-xl-center">
+            {visibleItems.map((item, i) => {
               if (!item.group) {
                 return (
                   <li className="nav-item" key={item.id}>
-                    {link(item, item.cta ? "nav-link nav-cta" : "nav-link")}
+                    {renderLink(item, item.cta ? "nav-link nav-cta text-nowrap" : "nav-link text-nowrap")}
                   </li>
                 );
               }
-              if (visible[i - 1]?.group === item.group) return null;
-              const children = visible.filter((entry) => entry.group === item.group);
+              // Render each group once, where its first item appears.
+              if (visibleItems.findIndex((entry) => entry.group === item.group) !== i) return null;
+              const children = visibleItems.filter((entry) => entry.group === item.group);
               const isOpen = openGroup === item.group;
               const isActive = children.some((entry) => entry.label === activeSection);
               return (
@@ -112,10 +122,12 @@ function NavBar({ activeSection, onNavClick }) {
                     aria-expanded={isOpen}
                     onClick={() => setOpenGroup(isOpen ? null : item.group)}
                   >
+                    <Icon name={GROUP_ICONS[item.group]} />
                     {item.group}
+                    {children.some((c) => c.highlight) && <span className="badge text-bg-warning ms-2">AI</span>}
                   </button>
                   <div className={`dropdown-menu ${isOpen ? "show" : ""}`}>
-                    {children.map((entry) => link(entry, "dropdown-item"))}
+                    {children.map((entry) => renderLink(entry, "dropdown-item"))}
                   </div>
                 </li>
               );

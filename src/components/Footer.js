@@ -17,10 +17,6 @@ const Footer = () => {
     <footer className="portfolio-footer">
       <div className="footer-wrapper">
         <p className="footer-item">
-          <a href="#education">Education</a>
-        </p>
-
-        <p className="footer-item">
           <User size={15} />
           <span>
             {footerData.name} &copy; {footerData.year}
