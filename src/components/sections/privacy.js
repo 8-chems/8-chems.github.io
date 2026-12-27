@@ -1,6 +1,6 @@
 import React from "react";
 
-const EMAIL = "YOUR_EMAIL";
+const EMAIL = "8.chems@gmail.com";
 
 const PrivacySection = () => (
   <section className="page active section-container">
