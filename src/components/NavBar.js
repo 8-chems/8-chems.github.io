@@ -37,7 +37,8 @@ function NavBar({ activeSection, onNavClick }) {
   useEffect(() => {
     const close = (e) => {
       if (e.type === "keydown" ? e.key !== "Escape" : navRef.current?.contains(e.target)) return;
-      closeMenus();
+      setOpenGroup(null);
+      setIsMenuOpen(false);
     };
     document.addEventListener("mousedown", close);
     document.addEventListener("keydown", close);
@@ -53,6 +54,7 @@ function NavBar({ activeSection, onNavClick }) {
     if (item.link || e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault();
     onNavClick(item.label);
+    window.gtag?.("event", "nav_click", { menu_item: item.id });
   };
 
   const renderLink = (item, className) => {
