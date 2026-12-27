@@ -25,6 +25,7 @@ import ServicesSection from "./components/sections/ServicesSection";
 import CaseStudies from "./components/sections/CaseStudies";
 import TutoringSection from "./components/sections/TutoringSection";
 import ContactSection from "./components/ContactSection";
+import PrivacySection from "./components/sections/privacy";
 
 const ProjectsPage = () => (
   <>
@@ -47,10 +48,15 @@ const SECTION_MAP = {
   "AI Estimator": ServicesSection,
   CV: CVSection,
   Contact: ContactSection,
+  Privacy: PrivacySection,
 };
 
 const getInitialSection = () => {
   const hash = window.location.hash.replace(/^#/, "").toLowerCase();
+
+  // Privacy is reached from the footer only, so it is not in MENU_ITEMS
+  if (hash === "privacy") return "Privacy";
+
   const match = MENU_ITEMS.find(
     (item) => !item.disabled && !item.link && item.id === hash
   );
@@ -63,6 +69,7 @@ function App() {
   useEffect(() => {
     const handleHashChange = () => {
       setActiveSection(getInitialSection());
+      window.scrollTo({ top: 0, behavior: "smooth" });
     };
     window.addEventListener("hashchange", handleHashChange);
     return () => window.removeEventListener("hashchange", handleHashChange);

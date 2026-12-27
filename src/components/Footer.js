@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Mail, MapPin, Phone } from "lucide-react";
 import ConsentBanner from "./common/ConsentBanner";
-import "./css/Footer.css";
+import "../css/Footer.css";
 
 const DATA_URL = "https://raw.githubusercontent.com/8-chems/myportfolio-src/main/data/info.json";
 
@@ -55,7 +55,7 @@ const Footer = () => {
 
       <div className="footer-bottom">
         <span>&copy; {year || new Date().getFullYear()} {name}</span>
-        <a href={`${process.env.PUBLIC_URL}/privacy.html`}>Privacy</a>
+        <a href="#privacy">Privacy</a>
       </div>
 
       <ConsentBanner />
